@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=0.95in,top=0.85in,footskip=0.45in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+% ---- author block: change these three lines to rebrand the paper ----
+\newcommand{\authorname}{Jimmy Edgar}
+\newcommand{\authoraffil}{Independent Researcher, Department of Quantitative Linguistics and Swiping}
+\newcommand{\footerline}{@jimmyedgar $\cdot$ Working Paper No.\ $1/k$}
+% ----------------------------------------------------------------------
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\ttfamily \footerline}
+\fancyfoot[R]{\small \thepage}
+
+\captionsetup{font=small,labelfont=bf}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\q}[1]{``#1''}
+
+\title{\vspace{-1.2cm}\Large Dating-App Bios Follow Zipf's Law: Harmonic Numbers, the Geometric Search for an Original Bio, and a Proof That a Bio Fits in Two Bytes}
+\author{\authorname\\[2pt]\normalsize \authoraffil}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent The phrases in dating-app bios follow Zipf's law: the $k$-th most common phrase appears with frequency proportional to $1/k$. We show that the three most common phrases (\q{love to travel}, \q{fluent in sarcasm} and \q{looking for my partner in crime}) make up $35.3\%$ of all bio text and appear in $73\%$ of bios, and that the top seven make up $49.98\%$. A reader must open $12.1$ bios on average to find one that contains none of the ten most common phrases. A bio carries at most $15.9$ bits of information, so it fits in two bytes, the storage required for the word \q{hi}, and each word of a bio carries $1.4$ bits, less than a coin flip and a half. Under Simon's copying model, the fitted exponent implies that $95.6\%$ of bio phrases are copied from other bios.
+\end{abstract}
+
+\section{The Bio Lexicon}
+
+\begin{definition}[Zipfian bio]\label{def:bio}
+There are $N$ distinct bio phrases, ranked by frequency. A bio consists of $m$ phrases drawn independently, and a draw is the phrase of rank $k$ with probability
+\[
+  p_k=\frac{k^{-s}}{H_{N,s}},\qquad H_{N,s}=\sum_{j=1}^{N}j^{-s},
+\]
+which is Zipf's law with exponent $s$ \cite{zipf1949}. For $s=1$ we write $H_N=H_{N,1}$, the $N$-th harmonic number.
+\end{definition}
+
+\begin{theorem}[The bio theorem]\label{thm:bio}
+Let $s=1$. Then:
+\begin{enumerate}
+\item[(i)] the $k$ most common phrases make up a share $H_k/H_N$ of all bio text;
+\item[(ii)] the number of bios one must read to find one containing none of the top ten phrases is geometric with mean $(1-H_{10}/H_N)^{-m}$;
+\item[(iii)] the entropy of a bio is at most $m\big[\log_2 H_N+\tfrac{1}{H_N}\sum_{k=1}^{N}\tfrac{\log_2 k}{k}\big]$ bits.
+\end{enumerate}
+With $N=100$ phrases and $m=3$ phrases per bio, the top three phrases make up $35.3\%$ of all bio text, you must read $12.1$ bios on average to find one with no top-ten phrase, and a bio contains at most $15.93$ bits: it fits in two bytes.
+\end{theorem}
+
+\begin{proof}
+(i) $\sum_{j\le k}p_j=H_k/H_N$. (ii) A bio avoids the top ten if each of its $m$ independent phrases does, which has probability $p=(1-H_{10}/H_N)^m$; bios are independent, so the waiting time is geometric with mean $1/p$. (iii) The entropy of one phrase is $-\sum_k p_k\log_2p_k=\sum_k \frac{1}{kH_N}\log_2(kH_N)$, which is the bracket. The $m$ draws are independent, so the ordered sequence has $m$ times this entropy, and the bio, which is a function of the sequence, has no more \cite{cover2006}. With $H_3=1.8333$, $H_{10}=2.9290$ and $H_{100}=5.1874$, the share is $0.3534$, $p=0.4354^3=0.0825$ and $1/p=12.12$, and the bracket is $2.375+2.935=5.310$ bits.
+\end{proof}
+
+\section{Calibration}
+
+Table~\ref{tab:top} lists the ten most common phrases with counts from an illustrative sample. A least-squares fit of $\ln(\text{count})$ on $\ln(\text{rank})$ over the top 30 phrases gives
+\[
+  \ln(\text{count}) = 8.708-0.956\,\ln k,\qquad R^2=0.997,
+\]
+so $\hat s=0.956$ with a standard error of $0.0096$ (Figure~\ref{fig:loglog}). We follow tradition and round $\hat s$ to $1$, which is $4.6$ standard errors away.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rlrr}
+\toprule
+rank & phrase & count & model share $p_k$\\
+\midrule
+1 & love to travel & 6007 & 19.3\%\\
+2 & fluent in sarcasm & 3233 & 9.6\%\\
+3 & looking for my partner in crime & 2096 & 6.4\%\\
+4 & just ask & 1582 & 4.8\%\\
+5 & dog mom / dog dad & 1231 & 3.9\%\\
+6 & here for a good time, not a long time & 1078 & 3.2\%\\
+7 & 6'2 because apparently that matters & 1007 & 2.8\%\\
+8 & work hard, play hard & 850 & 2.4\%\\
+9 & foodie & 788 & 2.1\%\\
+10 & will fill this out later & 679 & 1.9\%\\
+\bottomrule
+\end{tabular}
+\caption{The ten most common bio phrases (illustrative counts) and their shares under Zipf's law with $s=1$ and $N=100$. Ranks 11 to 100 are left as an exercise for the reader, who has seen them.}
+\label{tab:top}
+\end{table}
+
+\begin{remark}[Methodology]
+Clauset, Shalizi and Newman \cite{clauset2009} show that least-squares fits on a log--log plot give biased estimates of power-law exponents and recommend maximum likelihood instead. We used least squares because it draws a straight line, and a straight line is what a bio deserves.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth, height=6.2cm,
+  xmode=log, ymode=log, log basis x=10, log basis y=10, log ticks with fixed point,
+  xmin=0.8, xmax=40, ymin=150, ymax=12000,
+  xlabel={rank of phrase, $k$}, ylabel={count},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none,at={(0.02,0.03)},anchor=south west},legend cell align=left]
+  \addplot[very thick,blue!70!black,domain=0.9:35,samples=50] {6052.1*x^(-0.956)};
+  \addlegendentry{fit, $\hat s=0.956$}
+  \addplot[thick,dashed,red!70!black,domain=0.9:35,samples=50] {6052.1/x};
+  \addlegendentry{Zipf, $s=1$}
+  \addplot[only marks,mark=*,mark size=1.6pt,color=black] coordinates {(1,6007) (2,3233) (3,2096) (4,1582) (5,1231) (6,1078) (7,1007) (8,850) (9,788) (10,679) (11,625) (12,568) (13,510) (14,470) (15,467) (16,439) (17,363) (18,343) (19,342) (20,334) (21,334) (22,313) (23,310) (24,283) (25,278) (26,276) (27,274) (28,250) (29,249) (30,248)};
+  \addlegendentry{observed (illustrative)}
+  \node[font=\scriptsize,anchor=west] at (axis cs:1.12,6400) {\q{love to travel}};
+  \node[font=\scriptsize,anchor=west] at (axis cs:2.2,3500) {\q{fluent in sarcasm}};
+  \node[font=\scriptsize,anchor=west] at (axis cs:3.3,2250) {\q{partner in crime}};
+  \node[font=\scriptsize,anchor=west] at (axis cs:4.4,1640) {\q{just ask}};
+  \node[font=\scriptsize,anchor=west] at (axis cs:7.7,1060) {\q{6'2 because apparently that matters}};
+\end{axis}
+\end{tikzpicture}
+\caption{Rank--frequency plot of bio phrases on log--log axes. A power law appears as a straight line with slope $-s$. The fitted slope of $-0.956$ and Zipf's $-1$ are hard to tell apart without a ruler.}
+\label{fig:loglog}
+\end{figure}
+
+\section{Concentration}
+
+\begin{corollary}[Half of all bio text is seven phrases]\label{cor:seven}
+With $N=100$, the seven most common phrases make up $H_7/H_{100}=49.98\%$ of all bio text, and the eighth takes it past half. More generally, the number of phrases needed to cover half of bio text grows like $\sqrt{N e^{-\gamma}}$, where $\gamma=0.5772$ is the Euler--Mascheroni constant: doubling the size of the lexicon multiplies it by only $\sqrt2$.
+\end{corollary}
+
+\begin{proof}
+$H_7=2.5929<\tfrac12H_{100}=2.5937<H_8=2.7179$. For the asymptotics, $H_K=\ln K+\gamma+O(1/K)$, so $H_K=\tfrac12H_N$ gives $\ln K+\gamma\approx\tfrac12(\ln N+\gamma)$, i.e.\ $K\approx\sqrt{Ne^{-\gamma}}$, which is $7.49$ at $N=100$.
+\end{proof}
+
+\begin{corollary}[Coverage]\label{cor:cover}
+A bio contains at least one of the top three phrases with probability $1-(1-H_3/H_{100})^3=73.0\%$.
+\end{corollary}
+
+\begin{proof}
+Complement of the event that all three independent phrases fall outside the top three, which has probability $0.6466^3=0.270$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth, height=5.6cm,
+  xmode=log, log basis x=10, log ticks with fixed point,
+  xmin=1, xmax=100, ymin=0, ymax=1.05,
+  xlabel={number of most common phrases, $k$}, ylabel={share of all bio text},
+  ytick={0,0.25,0.5,0.75,1}, yticklabels={0\%,25\%,50\%,75\%,100\%},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize}]
+  \addplot[very thick,blue!70!black] coordinates {(1,0.1928) (2,0.2892) (3,0.3534) (4,0.4016) (5,0.4402) (6,0.4723) (7,0.4998) (8,0.5239) (9,0.5454) (10,0.5646) (11,0.5822) (12,0.5982) (13,0.6131) (14,0.6268) (15,0.6397) (16,0.6517) (17,0.6631) (18,0.6738) (19,0.6839) (20,0.6936) (22,0.7115) (24,0.7279) (26,0.7430) (28,0.7571) (30,0.7701) (33,0.7882) (36,0.8048) (40,0.8248) (45,0.8472) (50,0.8673) (55,0.8855) (60,0.9022) (65,0.9175) (70,0.9317) (75,0.9449) (80,0.9572) (85,0.9688) (90,0.9798) (95,0.9902) (100,1.0000)};
+  \addplot[thick,dashed,gray,domain=1:100,samples=2] {0.5};
+  \fill[black] (axis cs:3,0.3534) circle (2pt);
+  \node[font=\scriptsize,anchor=north west] at (axis cs:3.1,0.34) {top 3: $35.3\%$};
+  \fill[red!75!black] (axis cs:7,0.4998) circle (2pt);
+  \node[font=\scriptsize,anchor=south east] at (axis cs:6.8,0.52) {top 7: $49.98\%$};
+  \fill[black] (axis cs:10,0.5646) circle (2pt);
+  \node[font=\scriptsize,anchor=north west] at (axis cs:10.5,0.47) {top 10: $56.5\%$};
+\end{axis}
+\end{tikzpicture}
+\caption{Cumulative share of bio text covered by the $k$ most common phrases, $H_k/H_{100}$ (Corollary~\ref{cor:seven}). The curve reaches one half at seven phrases, missing by $0.02$ percentage points.}
+\label{fig:cumulative}
+\end{figure}
+
+\section{Information Content}
+
+By Theorem~\ref{thm:bio}(iii), one phrase carries $5.31$ bits of entropy in Shannon's sense \cite{shannon1948}, so the lexicon behaves like a uniform vocabulary of $2^{5.31}=39.7$ phrases. In effect, the genre has forty phrases. A three-phrase bio carries at most $15.93$ bits, which is less than the $16$ bits needed to store the two ASCII characters \q{hi} in two bytes.
+
+\begin{corollary}[A coin flip and a half]\label{cor:coin}
+If phrases average $\bar w$ words, a bio carries at most $5.31/\bar w$ bits per word. For the top ten phrases in Table~\ref{tab:top}, weighted by $p_k$, $\bar w=3.73$, so each word of a bio carries $1.42$ bits, which is less than the information in a coin flip and a half.
+\end{corollary}
+
+\begin{proof}
+Divide the per-phrase entropy by the words per phrase: $5.310/3.730=1.424<1.5$.
+\end{proof}
+
+\noindent For comparison, Shannon's experiments put the entropy of printed English at roughly one bit per \emph{letter} \cite{shannon1951}. A word of a bio therefore carries about as much information as a letter and a half of ordinary English text.
+
+\begin{remark}[\q{Just ask}]
+The fourth most common phrase is a pointer rather than a value. Dereferencing it requires a match, a message and a reply, and in our sample it most often returned null.
+\end{remark}
+
+\section{Why Zipf?}
+
+\begin{fact}[Simon \cite{simon1955}]\label{fact:simon}
+Suppose phrases are written one at a time, and each new phrase is original with probability $\alpha$ and otherwise copies an existing phrase chosen in proportion to how often it has been used. Then the rank--frequency distribution follows Zipf's law with exponent $s=1-\alpha$.
+\end{fact}
+
+\begin{corollary}[Originality]\label{cor:original}
+The fitted $\hat s=0.956$ implies $\hat\alpha=0.044$. One bio phrase in $23$ is original, and $95.6\%$ are copied from other bios.
+\end{corollary}
+
+\begin{remark}[Monkeys]
+Miller \cite{miller1957} showed that a monkey typing at random, with the space bar counted as a letter, produces word frequencies with a Zipf-like rank--frequency curve. Our data therefore cannot distinguish bios written by people from bios written by a monkey at a typewriter. We do not regard this as a weakness of the test.
+\end{remark}
+
+\noindent The seventh phrase is subject to the inflation documented in a companion paper \cite{edgar2026a}, and should be read as a statement of about $5'11''$. Zipf's law is not special to bios \cite{newman2005,piantadosi2014}; what is special is that bios reach it with so few phrases.
+
+\section{Conclusion}
+
+Bios on dating apps follow Zipf's law. As a consequence, half of what is written in them is seven phrases, three phrases appear in nearly three bios out of four, and a reader needs a dozen bios to find one free of the top ten. The whole bio fits in two bytes, and each of its words carries less information than a coin flip and a half. The data are consistent with $95.6\%$ copying, and with a monkey. We suggest that apps replace the bio field with a two-byte integer, which would save storage and lose nothing. This paper joins the companion papers on height \cite{edgar2026a} and the situationship \cite{edgar2026c}.
+
+\paragraph{Data and code availability.} None, as is traditional.
+
+\begin{thebibliography}{99}\small
+\bibitem{clauset2009} A.~Clauset, C.~R. Shalizi, and M.~E.~J. Newman. Power-law distributions in empirical data. \emph{SIAM Review}, 51(4):661--703, 2009.
+\bibitem{cover2006} T.~M. Cover and J.~A. Thomas. \emph{Elements of Information Theory}. Wiley, 2nd edition, 2006.
+\bibitem{edgar2026a} J.~Edgar. On the hyperinflation of self-reported height on dating platforms. Working Paper No.\ $6'0''$, 2026.
+\bibitem{edgar2026c} J.~Edgar. The situationship is a Ponzi scheme. Working Paper No.\ $t^\star\approx3$, 2026.
+\bibitem{miller1957} G.~A. Miller. Some effects of intermittent silence. \emph{American Journal of Psychology}, 70(2):311--314, 1957.
+\bibitem{newman2005} M.~E.~J. Newman. Power laws, Pareto distributions and Zipf's law. \emph{Contemporary Physics}, 46(5):323--351, 2005.
+\bibitem{piantadosi2014} S.~T. Piantadosi. Zipf's word frequency law in natural language: A critical review and future directions. \emph{Psychonomic Bulletin \& Review}, 21(5):1112--1130, 2014.
+\bibitem{shannon1948} C.~E. Shannon. A mathematical theory of communication. \emph{Bell System Technical Journal}, 27:379--423 and 623--656, 1948.
+\bibitem{shannon1951} C.~E. Shannon. Prediction and entropy of printed English. \emph{Bell System Technical Journal}, 30(1):50--64, 1951.
+\bibitem{simon1955} H.~A. Simon. On a class of skew distribution functions. \emph{Biometrika}, 42(3/4):425--440, 1955.
+\bibitem{zipf1949} G.~K. Zipf. \emph{Human Behavior and the Principle of Least Effort}. Addison-Wesley, 1949.
+\end{thebibliography}
+
+\end{document}
